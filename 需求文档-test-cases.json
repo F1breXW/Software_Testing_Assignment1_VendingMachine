@@ -1,0 +1,263 @@
+{
+  "status": "success",
+  "filename": "需求文档.md",
+  "used_ai": "DeepSeek V3",
+  "test_cases": [
+    {
+      "case_id": "TC-001",
+      "case_name": "Purchase Beverage - Exact Payment with Coins",
+      "module": "Payment & Purchase",
+      "priority": "P0",
+      "precondition": "A beverage item priced at $2.00 is in stock and available for purchase.",
+      "test_steps": [
+        {
+          "step_no": 1,
+          "step_desc": "Select the beverage item priced at $2.00."
+        },
+        {
+          "step_no": 2,
+          "step_desc": "Insert exactly $2.00 in coins (e.g., 8 quarters of $0.25)."
+        },
+        {
+          "step_no": 3,
+          "step_desc": "Confirm the purchase."
+        }
+      ],
+      "expected_result": "Transaction is successful. The beverage is dispensed. No change is returned. Payment total is cleared.",
+      "api_method": "POST",
+      "api_url": "/api/v1/vending/purchase",
+      "request_body": "{\"product_id\": \"BEV001\", \"product_type\": \"beverage\", \"price\": 2.00, \"payment_method\": \"coin\", \"payment_amount\": [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25]}",
+      "description": "Verify successful purchase when total coin payment exactly matches the product price."
+    },
+    {
+      "case_id": "TC-002",
+      "case_name": "Purchase Snack - Overpayment with Bills, Change <= $5",
+      "module": "Payment & Purchase",
+      "priority": "P0",
+      "precondition": "A snack item priced at $3.00 is in stock and available for purchase.",
+      "test_steps": [
+        {
+          "step_no": 1,
+          "step_desc": "Select the snack item priced at $3.00."
+        },
+        {
+          "step_no": 2,
+          "step_desc": "Insert a $5.00 bill."
+        },
+        {
+          "step_no": 3,
+          "step_desc": "Confirm the purchase."
+        }
+      ],
+      "expected_result": "Transaction is successful. The snack is dispensed. Correct change of $2.00 is returned. Payment total is cleared.",
+      "api_method": "POST",
+      "api_url": "/api/v1/vending/purchase",
+      "request_body": "{\"product_id\": \"SNK001\", \"product_type\": \"snack\", \"price\": 3.00, \"payment_method\": \"bill\", \"payment_amount\": [5.00]}",
+      "description": "Verify successful purchase with bill payment and change due within the $5.00 limit."
+    },
+    {
+      "case_id": "TC-003",
+      "case_name": "Purchase Hot Food - Overpayment with Mixed Payment, Change > $5 (Rejection)",
+      "module": "Payment & Purchase",
+      "priority": "P1",
+      "precondition": "A hot food item priced at $5.50 is in stock and available for purchase.",
+      "test_steps": [
+        {
+          "step_no": 1,
+          "step_desc": "Select the hot food item priced at $5.50."
+        },
+        {
+          "step_no": 2,
+          "step_desc": "Insert a $10.00 bill."
+        },
+        {
+          "step_no": 3,
+          "step_desc": "Confirm the purchase."
+        }
+      ],
+      "expected_result": "Transaction is rejected. An error message indicates change exceeds the $5.00 limit. The $10.00 bill is returned. No product is dispensed.",
+      "api_method": "POST",
+      "api_url": "/api/v1/vending/purchase",
+      "request_body": "{\"product_id\": \"HOT001\", \"product_type\": \"hot_food\", \"price\": 5.50, \"payment_method\": \"bill\", \"payment_amount\": [10.00]}",
+      "description": "Verify transaction is rejected when required change ($4.50) exceeds the machine's $5.00 change limit."
+    },
+    {
+      "case_id": "TC-004",
+      "case_name": "Purchase Beverage - Underpayment (Insufficient Funds)",
+      "module": "Payment & Purchase",
+      "priority": "P1",
+      "precondition": "A beverage item priced at $2.50 is in stock and available for purchase.",
+      "test_steps": [
+        {
+          "step_no": 1,
+          "step_desc": "Select the beverage item priced at $2.50."
+        },
+        {
+          "step_no": 2,
+          "step_desc": "Insert only $2.00 in coins (e.g., 8 quarters)."
+        },
+        {
+          "step_no": 3,
+          "step_desc": "Attempt to confirm the purchase."
+        }
+      ],
+      "expected_result": "Transaction is rejected. An error message indicates insufficient funds. The inserted $2.00 is retained in the payment pool (or optionally returned based on system behavior). No product is dispensed.",
+      "api_method": "POST",
+      "api_url": "/api/v1/vending/purchase",
+      "request_body": "{\"product_id\": \"BEV002\", \"product_type\": \"beverage\", \"price\": 2.50, \"payment_method\": \"coin\", \"payment_amount\": [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25]}",
+      "description": "Verify transaction is rejected when total payment is less than the product price."
+    },
+    {
+      "case_id": "TC-005",
+      "case_name": "Purchase Snack - Product Out of Stock",
+      "module": "Inventory",
+      "priority": "P1",
+      "precondition": "The selected snack item is out of stock.",
+      "test_steps": [
+        {
+          "step_no": 1,
+          "step_desc": "Select a snack item that is out of stock."
+        },
+        {
+          "step_no": 2,
+          "step_desc": "Insert sufficient payment (e.g., a $5.00 bill for a $3.00 item)."
+        },
+        {
+          "step_no": 3,
+          "step_desc": "Attempt to confirm the purchase."
+        }
+      ],
+      "expected_result": "Transaction is rejected. An error message indicates the product is out of stock. Any inserted payment is returned. No product is dispensed.",
+      "api_method": "POST",
+      "api_url": "/api/v1/vending/purchase",
+      "request_body": "{\"product_id\": \"SNK_OOS\", \"product_type\": \"snack\", \"price\": 3.00, \"payment_method\": \"bill\", \"payment_amount\": [5.00]}",
+      "description": "Verify transaction is rejected when the selected product is out of stock."
+    },
+    {
+      "case_id": "TC-006",
+      "case_name": "Purchase Beverage - Minimum Price Boundary ($1.50)",
+      "module": "Payment & Purchase",
+      "priority": "P2",
+      "precondition": "A beverage item priced at the minimum boundary of $1.50 is in stock.",
+      "test_steps": [
+        {
+          "step_no": 1,
+          "step_desc": "Select the beverage item priced at $1.50."
+        },
+        {
+          "step_no": 2,
+          "step_desc": "Insert exactly $1.50 in coins (e.g., 6 quarters)."
+        },
+        {
+          "step_no": 3,
+          "step_desc": "Confirm the purchase."
+        }
+      ],
+      "expected_result": "Transaction is successful. The beverage is dispensed. No change is returned.",
+      "api_method": "POST",
+      "api_url": "/api/v1/vending/purchase",
+      "request_body": "{\"product_id\": \"BEV_MIN\", \"product_type\": \"beverage\", \"price\": 1.50, \"payment_method\": \"coin\", \"payment_amount\": [0.25, 0.25, 0.25, 0.25, 0.25, 0.25]}",
+      "description": "Verify successful purchase at the minimum price boundary for beverages."
+    },
+    {
+      "case_id": "TC-007",
+      "case_name": "Purchase Hot Food - Maximum Price Boundary ($10.00)",
+      "module": "Payment & Purchase",
+      "priority": "P2",
+      "precondition": "A hot food item priced at the maximum boundary of $10.00 is in stock.",
+      "test_steps": [
+        {
+          "step_no": 1,
+          "step_desc": "Select the hot food item priced at $10.00."
+        },
+        {
+          "step_no": 2,
+          "step_desc": "Insert exactly $10.00 in bills (e.g., one $10 bill or two $5 bills)."
+        },
+        {
+          "step_no": 3,
+          "step_desc": "Confirm the purchase."
+        }
+      ],
+      "expected_result": "Transaction is successful. The hot food is dispensed. No change is returned.",
+      "api_method": "POST",
+      "api_url": "/api/v1/vending/purchase",
+      "request_body": "{\"product_id\": \"HOT_MAX\", \"product_type\": \"hot_food\", \"price\": 10.00, \"payment_method\": \"bill\", \"payment_amount\": [10.00]}",
+      "description": "Verify successful purchase at the maximum price boundary for hot food."
+    },
+    {
+      "case_id": "TC-008",
+      "case_name": "Purchase Snack - Payment with Invalid Coin Denomination",
+      "module": "Payment Validation",
+      "priority": "P2",
+      "precondition": "A snack item priced at $3.00 is in stock.",
+      "test_steps": [
+        {
+          "step_no": 1,
+          "step_desc": "Select the snack item priced at $3.00."
+        },
+        {
+          "step_no": 2,
+          "step_desc": "Attempt to insert an invalid coin (e.g., a $0.05 coin, which is not in the accepted list)."
+        },
+        {
+          "step_no": 3,
+          "step_desc": "Observe system response."
+        }
+      ],
+      "expected_result": "The invalid coin is rejected and returned. Payment total remains $0.00. Purchase cannot proceed.",
+      "api_method": "POST",
+      "api_url": "/api/v1/vending/payment",
+      "request_body": "{\"action\": \"insert_coin\", \"coin_value\": 0.05}",
+      "description": "Verify the system rejects payment with an unsupported coin denomination."
+    },
+    {
+      "case_id": "TC-009",
+      "case_name": "Purchase Beverage - Change Calculation at Boundary (Change = $5.00)",
+      "module": "Payment & Purchase",
+      "priority": "P1",
+      "precondition": "A beverage item priced at $5.00 is in stock.",
+      "test_steps": [
+        {
+          "step_no": 1,
+          "step_desc": "Select the beverage item priced at $5.00."
+        },
+        {
+          "step_no": 2,
+          "step_desc": "Insert a $10.00 bill."
+        },
+        {
+          "step_no": 3,
+          "step_desc": "Confirm the purchase."
+        }
+      ],
+      "expected_result": "Transaction is successful. The beverage is dispensed. Exact change of $5.00 is returned (at the limit).",
+      "api_method": "POST",
+      "api_url": "/api/v1/vending/purchase",
+      "request_body": "{\"product_id\": \"BEV_BND\", \"product_type\": \"beverage\", \"price\": 5.00, \"payment_method\": \"bill\", \"payment_amount\": [10.00]}",
+      "description": "Verify successful purchase and change dispensing at the maximum allowed change boundary ($5.00)."
+    },
+    {
+      "case_id": "TC-010",
+      "case_name": "Cancel Transaction After Partial Payment",
+      "module": "Transaction Management",
+      "priority": "P1",
+      "precondition": "No specific product selection required initially.",
+      "test_steps": [
+        {
+          "step_no": 1,
+          "step_desc": "Insert some coins (e.g., $1.50)."
+        },
+        {
+          "step_no": 2,
+          "step_desc": "Press the cancel/return button before selecting any product."
+        }
+      ],
+      "expected_result": "The transaction is cancelled. All inserted coins ($1.50) are returned to the user. Payment total is reset to $0.00.",
+      "api_method": "POST",
+      "api_url": "/api/v1/vending/transaction",
+      "request_body": "{\"action\": \"cancel\"}",
+      "description": "Verify a user can cancel a transaction and receive a full refund of any inserted money."
+    }
+  ]
+}
